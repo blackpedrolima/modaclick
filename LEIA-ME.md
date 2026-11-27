@@ -97,6 +97,24 @@ Acessórios (bolsas, óculos, joias) não entram no provador.
 
 **Dica para apresentações:** gere os looks **antes** e guarde com **Salvar imagem**. Se houver fila na hora, vocês já têm os resultados.
 
+### 🎤 Modo apresentação (sem gastar créditos)
+Fica em **#/apresentacao** (link "🎤 Modo apresentação" no rodapé). Tem três opções:
+
+| Opção | O que acontece | Quando usar |
+|---|---|---|
+| ⚪ **Desligado** | A IA funciona ao vivo (gasta créditos ou cota) | Professores e visitantes |
+| 🎬 **Preparar** | A IA funciona ao vivo **e cada look gerado fica guardado** neste navegador | Antes da apresentação |
+| 🎤 **Apresentar (alunos)** | O site **não chama a IA**: mostra só os looks guardados, na hora | Apresentação para os alunos |
+
+Passo a passo:
+1. Escolham **🎬 Preparar** e gerem os looks no Provador ou no "Experimentar com IA", com as fotos dos modelos (só de quem autorizou).
+2. Se a apresentação for em outro computador: **⬇️ Baixar arquivo dos looks** e, no outro computador, **⬆️ Carregar arquivo**.
+3. Na hora, escolham **🎤 Apresentar**. No Provador aparecem os **looks preparados** e os **modelos preparados**. A mesma foto com as mesmas peças mostra o resultado salvo. Um look que não foi preparado mostra um aviso e **não** chama a IA.
+4. Com professores e visitantes, voltem para **⚪ Desligado**.
+5. Depois, **🗑️ Apagar todos** para tirar as fotos do navegador.
+
+O resultado aparece com o selo "🎤 Look preparado antes com IA" e a data em que foi gerado: o site não finge que está gerando ao vivo. Os looks ficam só naquele navegador (não vão para o servidor) e não funcionam em janela anônima.
+
 ### Privacidade
 - As fotos só são enviadas depois que a pessoa marca a **autorização**.
 - O ModaClick **não salva** as fotos: elas ficam só na memória da página, e "Descartar minhas fotos" apaga tudo. Só as peças do catálogo escolhidas ficam lembradas no navegador.
