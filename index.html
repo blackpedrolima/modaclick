@@ -319,6 +319,40 @@
     .mia-foto.soltar small { color: var(--texto-suave); font-size: .8rem; }
     .mia-nome { font-weight: 600; }
     .mia-dica { font-size: .8rem; color: var(--texto-suave); }
+    /* ---------- Modo apresentação ---------- */
+    #seloApresentacaoItem:not([hidden]) { display: flex; align-items: center; }
+    .selo-apresentacao { background: #2b2140; color: #fff !important; border-radius: 999px; padding: 6px 12px !important; font-size: .85rem; }
+    .selo-apresentacao.preparar { background: #8a5a00; }
+    .faixa-apresentacao { background: #f6f1ff; border: 1.5px solid #cdb8f5; border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; }
+    .faixa-apresentacao.preparar { background: #fff8e6; border-color: #f3dc9b; }
+    .faixa-apresentacao h3 { margin: 0 0 4px; font-size: 1rem; }
+    .faixa-apresentacao p { margin: 0 0 10px; font-size: .88rem; color: var(--texto-suave); }
+    .faixa-looks { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .look-pronto { flex: 0 0 132px; background: #fff; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit; }
+    .look-pronto:hover, .look-pronto:focus-visible { border-color: #9b7be0; outline: none; box-shadow: 0 0 0 3px #e6dcfb; }
+    .look-pronto img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: #f3f3f3; }
+    .look-pronto span { display: block; padding: 6px 8px 8px; font-size: .75rem; line-height: 1.3; }
+    .modelos-prontos { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+    .modelo-pronto { width: 64px; height: 84px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: #f3f3f3; }
+    .modelo-pronto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modelo-pronto.ativo { border-color: #7c5cc9; }
+    .ap-modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 8px 0 24px; }
+    .ap-modo { text-align: left; background: #fff; border: 2px solid var(--borda); border-radius: 16px; padding: 14px 16px; cursor: pointer; font: inherit; color: inherit; }
+    .ap-modo strong { display: block; font-size: 1.02rem; margin-bottom: 4px; }
+    .ap-modo small { display: block; color: var(--texto-suave); line-height: 1.4; }
+    .ap-modo.ativo { border-color: var(--rosa); background: var(--rosa-claro); box-shadow: var(--sombra); }
+    .ap-caixa { background: #fff; border: 1.5px solid var(--borda); border-radius: 16px; padding: 16px; margin-bottom: 18px; }
+    .ap-caixa h2 { font-size: 1.15rem; margin: 0 0 8px; }
+    .ap-caixa ol { margin: 0; padding-left: 20px; line-height: 1.6; font-size: .92rem; }
+    .ap-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .ap-look { border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; background: #fff; }
+    .ap-look .fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #eee; }
+    .ap-look .fotos img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: #f3f3f3; }
+    .ap-look .info { padding: 8px 10px 10px; font-size: .82rem; line-height: 1.4; }
+    .ap-look .info small { color: var(--texto-suave); display: block; }
+    .ap-look .botoes { display: flex; gap: 6px; padding: 0 10px 10px; flex-wrap: wrap; }
+    .ap-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .selo-preparado { background: #efe8ff !important; color: #4b2f8f !important; }
     .aviso-modelo { display: block; margin-top: 6px; font-size: .76rem; line-height: 1.35; color: #6b4a00; background: #fff8e6; border: 1px solid #f3dc9b; border-radius: 10px; padding: 6px 9px; }
     .mia-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
     .mia-acoes .botao { flex: 1 1 auto; }
@@ -404,6 +438,7 @@
           <li><a href="#/roupas" data-rota="roupas">👚 Roupas</a></li>
           <li><a href="#/ia" data-rota="ia">💬 Moda Click IA</a></li>
           <li><a href="#/provador" data-rota="provador">✨ Provador Virtual <span class="pontinho" id="pontinhoProvador" title="Peça escolhida"></span></a></li>
+          <li id="seloApresentacaoItem" hidden><a href="#/apresentacao" data-rota="apresentacao" class="selo-apresentacao" id="seloApresentacao">🎤 Apresentação</a></li>
         </ul>
       </nav>
     </div>
@@ -483,6 +518,7 @@
 
     <section class="container provador-area">
       <div class="aviso-conexao" id="avisoConexao" hidden></div>
+      <div class="faixa-apresentacao" id="faixaApresentacao" hidden></div>
 
       <!-- Etapa 1: fotos -->
       <div class="etapa" id="etapaForm">
@@ -534,7 +570,17 @@
     </section>
   </main>
 
-  <footer>© <span>ModaClick</span> · Moda com um clique 🌸 · Fotos do catálogo: <a href="https://unsplash.com" target="_blank" rel="noopener" style="text-decoration:underline">Unsplash</a></footer>
+  <!-- ======================= MODO APRESENTAÇÃO ======================= -->
+  <main class="aba" id="aba-apresentacao">
+    <section class="hero">
+      <span class="selo">🎤 Modo apresentação</span>
+      <h1>Apresente sem <span>gastar créditos</span></h1>
+      <p>Prepare os looks antes com a IA de verdade. Na apresentação para os alunos, o site mostra esses looks prontos, sem chamar a IA. Para professores e visitantes, desligue o modo e use a IA ao vivo.</p>
+    </section>
+    <section class="container" id="painelApresentacao"></section>
+  </main>
+
+  <footer>© <span>ModaClick</span> · Moda com um clique 🌸 · Fotos do catálogo: <a href="https://unsplash.com" target="_blank" rel="noopener" style="text-decoration:underline">Unsplash</a> · <a href="#/apresentacao" data-rota="apresentacao" style="text-decoration:underline">🎤 Modo apresentação</a></footer>
 
   <!-- ======================= JANELA "EXPERIMENTAR COM IA" ======================= -->
   <div class="modal-ia" id="modalIA" role="dialog" aria-modal="true" aria-labelledby="miaTitulo" hidden>
@@ -1318,7 +1364,8 @@
 
   function painelPessoaHTML() {
     const pessoa = estado.provador.pessoa;
-    const titulo = `<div class="painel-titulo"><span class="num">2</span><h3>Foto da pessoa</h3>${pessoa ? '<span class="ok">✓ pronta</span>' : ''}</div>`;
+    const titulo = `<div class="painel-titulo"><span class="num">2</span><h3>Foto da pessoa</h3>${pessoa ? '<span class="ok">✓ pronta</span>' : ''}</div>`
+      + (emApresentacao() && modelosPreparados().length ? `<p class="dica">🎤 Modelos preparados: toque em um.</p>${modelosProntosHTML(pessoa)}` : '');
     if (pessoa) {
       return `${titulo}
         <div class="preview"><img src="${pessoa}" alt="Sua foto"></div>
@@ -1396,7 +1443,7 @@
     $('#painelPessoa').innerHTML = painelPessoaHTML();
     renderMotores();
     const motor = motorAtual();
-    const precisaAutorizacao = motor !== 'comparar';
+    const precisaAutorizacao = motor !== 'comparar' && !emApresentacao();   // no modo apresentação nada é enviado
     $('#caixaConsentimento').hidden = !precisaAutorizacao;
     $('#consentimento').checked = pv.consentimento;
     $('#caixaConsentimento').classList.toggle('marcado', pv.consentimento);
@@ -1404,16 +1451,18 @@
     const pecas = pecasDoLook();
     const temPessoa = !!pv.pessoa;
     $('#btnGerar').hidden = !(pecas.length && temPessoa);
-    $('#btnGerar').textContent = motor === 'comparar' ? '👀 JUNTAR FOTOS (sem IA)' : `✨ GERAR MEU LOOK${pecas.length > 1 ? ` (${pecas.length} peças)` : ''}`;
+    $('#btnGerar').textContent = emApresentacao() ? '🎤 MOSTRAR LOOK PREPARADO' : motor === 'comparar' ? '👀 JUNTAR FOTOS (sem IA)' : `✨ GERAR MEU LOOK${pecas.length > 1 ? ` (${pecas.length} peças)` : ''}`;
     $('#btnGerar').disabled = (precisaAutorizacao && !pv.consentimento) || pv.gerando;
     $('#falta').textContent = !pecas.length && !temPessoa ? 'Escolha pelo menos uma peça e a foto da pessoa.'
       : !pecas.length ? 'Agora escolha pelo menos uma peça (1).'
       : !temPessoa ? 'Agora envie a foto da pessoa (2).'
       : precisaAutorizacao && !pv.consentimento ? 'Marque a autorização acima para gerar o look.'
+      : emApresentacao() ? (acharPreparado(pv.pessoa, pecas) ? 'Este look foi preparado. ✨' : 'Este look não foi preparado: escolha um dos "Looks preparados" acima.')
       : motor === 'comparar' ? 'Teste sem IA: as fotos aparecem lado a lado, sem troca de roupa.'
       : pecas.length > 1 ? `Tudo pronto! A IA vai aplicar ${pecas.map(p => p.nome).join(' e depois ')}. ✨`
       : 'Tudo pronto! ✨';
     renderAvisoConexao();
+    renderFaixaApresentacao();
   }
 
   // Botões das fotos
@@ -1747,6 +1796,7 @@
     const pecas = pecasDoLook();
     if (pv.gerando || !pv.pessoa || !pecas.length) return;
     const motor = motorAtual();
+    if (emApresentacao()) return mostrarPreparadoNoProvador(pecas);   // não chama a IA
 
     if (motor === 'comparar') {
       esconderErro();
@@ -1804,6 +1854,7 @@
       pv.visao = 'deslizar';
       renderResultado();
       mostrarEtapa('resultado');
+      guardarSePreparando(pv.pessoa, pecas, atual, motor).then(renderFaixaApresentacao);
     } catch (e) {
       if (foiCancelado() || e.cancelado) return;
       mostrarEtapa('form');
@@ -1814,6 +1865,26 @@
       clearInterval(progresso);
       if (!foiCancelado()) { pv.gerando = false; renderProvador(); }
     }
+  }
+
+  // Modo apresentação: mostra o look guardado, sem chamar a IA
+  async function mostrarPreparadoNoProvador(pecas) {
+    const pv = estado.provador;
+    esconderErro();
+    const l = acharPreparado(pv.pessoa, pecas);
+    if (!l) return mostrarErro(mensagemNaoPreparado(pv.pessoa));
+    $('#miniCarregando').innerHTML = miniaturasHTML(pecas);
+    $('#etapasLook').innerHTML = '';
+    $('#msgCarregando').textContent = '🎤 Abrindo o look preparado com IA…';
+    $('#tempoDecorrido').textContent = 'Modo apresentação: sem gastar créditos.';
+    $('#barraProgresso').style.width = '100%';
+    mostrarEtapa('carregando');
+    $('#aba-provador').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    await esperar(1200);
+    pv.resultado = { tipo: 'ia', imagem: l.imagem, original: l.original, pecas, motor: l.motor, preparado: l };
+    pv.visao = 'deslizar';
+    renderResultado();
+    mostrarEtapa('resultado');
   }
 
   function miniaturasHTML(pecas) {
@@ -1848,7 +1919,7 @@
     const r = pv.resultado;
     if (!r) return;
     if (r.tipo === 'comparacao') return renderComparacao(r);
-    const nomeMotor = r.motor === 'servidor' ? 'a IA da FASHN (servidor)' : `a IA gratuita do Hugging Face (${iasUsadas(r.pecas.length) || 'IDM-VTON / OOTDiffusion / Leffa'})`;
+    const nomeMotor = r.preparado ? `a IA (${esc(r.preparado.ias)})` : r.motor === 'servidor' ? 'a IA da FASHN (servidor)' : `a IA gratuita do Hugging Face (${iasUsadas(r.pecas.length) || 'IDM-VTON / OOTDiffusion / Leffa'})`;
     $('#etapaResultado').innerHTML = `
       <div class="resultado">
         <div>
@@ -1859,18 +1930,18 @@
           ${comparadorHTML(r.original, r.imagem, 'Gerada pela IA', pv.visao, 'res')}
         </div>
         <div class="resultado-info">
-          <span class="selo">✨ Gerado por inteligência artificial</span>
+          ${r.preparado ? '<span class="selo selo-preparado">🎤 Look preparado antes com IA</span>' : '<span class="selo">✨ Gerado por inteligência artificial</span>'}
           <h2>Seu look ficou pronto!</h2>
           <p>${r.pecas.map(p => esc(p.nome)).join(' + ')}</p>
           <div class="miniaturas">${miniaturasHTML(r.pecas)}</div>
           <div class="acoes">
             <button class="botao" id="salvarImagem">⬇️ Salvar imagem</button>
             <button class="botao leve" id="outraRoupa">👚 Trocar ou adicionar peças</button>
-            <button class="botao leve" id="gerarDeNovo">🔄 Gerar novamente</button>
-            ${r.motor !== 'servidor' && r.pecas.some(p => p.categoria === 'bottoms') ? `<button class="botao leve" id="trocarIABaixo">🔁 Testar a parte de baixo com ${pv.iaBaixo === 'ootd' ? 'o Leffa' : 'a OOTDiffusion'} (comparar IAs)</button>` : ''}
+            ${r.preparado ? '' : '<button class="botao leve" id="gerarDeNovo">🔄 Gerar novamente</button>'}
+            ${!r.preparado && r.motor !== 'servidor' && r.pecas.some(p => p.categoria === 'bottoms') ? `<button class="botao leve" id="trocarIABaixo">🔁 Testar a parte de baixo com ${pv.iaBaixo === 'ootd' ? 'o Leffa' : 'a OOTDiffusion'} (comparar IAs)</button>` : ''}
             <button class="botao leve perigo" id="descartarFotos">🗑️ Descartar minhas fotos</button>
           </div>
-          <p class="nota-ia">Imagem criada por ${nomeMotor}, aplicando ${r.pecas.length > 1 ? 'uma peça de cada vez' : 'a peça'} na sua foto. Pode haver pequenas diferenças em relação à peça real, como caimento, textura e tamanho.</p>
+          <p class="nota-ia">${r.preparado ? `Modo apresentação: esta imagem foi criada por ${nomeMotor} antes da apresentação (${dataCurta(r.preparado.criadoEm)}), com esta mesma foto e estas peças. Agora o site só mostra o resultado guardado, sem gastar créditos.` : `Imagem criada por ${nomeMotor}, aplicando ${r.pecas.length > 1 ? 'uma peça de cada vez' : 'a peça'} na sua foto.`} Pode haver pequenas diferenças em relação à peça real, como caimento, textura e tamanho.</p>
         </div>
       </div>`;
     ligarComparador($('#etapaResultado'), 'res');
@@ -2017,7 +2088,7 @@
     if (!p) return;
     $('#miaSubtitulo').textContent = p.nome;
     $('#miaModo').className = 'mia-modo real';
-    $('#miaModo').textContent = '🤗 IA gratuita';
+    $('#miaModo').textContent = emApresentacao() ? '🎤 Apresentação' : '🤗 IA gratuita';
     const corpo = $('#miaCorpo');
     if (mia.etapa === 'gerando') return renderMiaGerando(corpo);
     if (mia.etapa === 'resultado') return renderMiaResultado(corpo);
@@ -2027,10 +2098,11 @@
          <div class="mia-acoes"><button class="botao leve pequeno" data-mia="camera">📷 Nova foto</button><button class="botao leve pequeno" data-mia="galeria">🖼️ Trocar</button><button class="botao leve pequeno perigo" data-mia="remover">Remover</button></div>`
       : `<div class="mia-foto soltar" data-mia-soltar>${ICONE_PESSOA}<strong>Arraste sua foto aqui</strong><small>Corpo inteiro, de frente, com boa luz</small></div>
          <div class="mia-acoes"><button class="botao leve pequeno" data-mia="camera">📷 Tirar foto</button><button class="botao leve pequeno" data-mia="galeria">🖼️ Galeria</button></div>`;
-    const prontos = !!mia.pessoa && mia.consentimento;
+    const prontos = !!mia.pessoa && (mia.consentimento || emApresentacao());
     const qual = CATEGORIA_TRYON[p.categoria] === 'tops' ? 'só no tronco e nos braços (IDM-VTON)' : CATEGORIA_TRYON[p.categoria] === 'bottoms' ? 'só na parte de baixo, da cintura aos tornozelos (Leffa)' : 'no corpo todo, das alças até a barra, inclusive sobre as pernas (Leffa)';
     corpo.innerHTML = `
-      <div class="mia-banner" style="background:#fffafc;border-color:#f59ac0;color:#7a2e50">🤗 <b>IA gratuita (Hugging Face).</b> Aplica a peça ${qual} e mantém o resto da sua foto. Pode ter fila.
+      ${emApresentacao() ? `<div class="mia-banner" style="background:#f6f1ff;border-color:#cdb8f5;color:#3d2a6e">🎤 <b>Modo apresentação.</b> O site não chama a IA: mostra o look que foi gerado com IA antes, se esta peça foi preparada com o modelo escolhido. Não gasta créditos.${modelosPreparados().length ? ' Escolha um modelo preparado abaixo.' : ''}</div>` : ''}
+      <div class="mia-banner" ${emApresentacao() ? 'hidden ' : ''}style="background:#fffafc;border-color:#f59ac0;color:#7a2e50">🤗 <b>IA gratuita (Hugging Face).</b> Aplica a peça ${qual} e mantém o resto da sua foto. Pode ter fila.
         ${estado.provador.hf && estado.provador.hf.token ? '' : `<span class="campo-token" style="margin-top:8px"><small>Token do Hugging Face (opcional, aumenta a cota grátis) · fica salvo só neste navegador</small><input type="password" id="miaToken" placeholder="hf_..." autocomplete="off" value="${esc(estado.provador.tokenHF)}"></span>`}</div>
       <div class="mia-grid">
         <div class="mia-bloco">
@@ -2041,15 +2113,16 @@
         </div>
         <div class="mia-bloco">
           <h3><span class="mia-passo">2</span> Sua foto de corpo</h3>
+          ${modelosProntosHTML(mia.pessoa)}
           ${fotoPessoa}
           <span class="mia-dica">${CATEGORIA_TRYON[p.categoria] === 'tops' ? 'De frente, da cintura para cima ou corpo inteiro.' : CATEGORIA_TRYON[p.categoria] === 'one-pieces' ? 'De corpo inteiro (da cabeça aos pés), de frente, em pé, braços soltos ao lado do corpo, de preferência calçada.' : 'De corpo inteiro (da cabeça aos pés), de frente, em pé, de preferência calçada: pés descalços podem sair borrados.'} Só uma pessoa na foto.</span>
         </div>
       </div>
-      <label class="consentimento${mia.consentimento ? ' marcado' : ''}"><input type="checkbox" data-mia="consentimento"${mia.consentimento ? ' checked' : ''}><span><strong>Autorizo o envio da minha foto à IA gratuita do Hugging Face</strong> somente para gerar este look. O ModaClick não guarda a foto. O espaço público guarda a foto temporariamente para processar o pedido.</span></label>
+      <label class="consentimento${mia.consentimento ? ' marcado' : ''}"${emApresentacao() ? ' hidden' : ''}><input type="checkbox" data-mia="consentimento"${mia.consentimento ? ' checked' : ''}><span><strong>Autorizo o envio da minha foto à IA gratuita do Hugging Face</strong> somente para gerar este look. O ModaClick não guarda a foto. O espaço público guarda a foto temporariamente para processar o pedido.</span></label>
       <div class="mia-rodape">
         <div class="erro-provador" id="miaErro" role="alert" hidden></div>
-        <button class="botao grande" data-mia="gerar"${prontos ? '' : ' disabled'}>✨ Gerar meu look</button>
-        <span class="falta">${!mia.pessoa ? 'Envie sua foto de corpo (2).' : !prontos ? 'Marque a autorização para gerar.' : 'Tudo pronto! ✨'}</span>
+        <button class="botao grande" data-mia="gerar"${prontos ? '' : ' disabled'}>${emApresentacao() ? '🎤 Mostrar look preparado' : '✨ Gerar meu look'}</button>
+        <span class="falta">${!mia.pessoa ? (emApresentacao() ? 'Escolha um modelo preparado (2).' : 'Envie sua foto de corpo (2).') : !prontos ? 'Marque a autorização para gerar.' : emApresentacao() ? (acharPreparado(mia.pessoa, [roupaDaJanela()]) ? 'Este look foi preparado. ✨' : 'Esta peça não foi preparada com este modelo.') : 'Tudo pronto! ✨'}</span>
         <button class="botao leve pequeno" data-mia="look">➕ Montar look completo com esta peça</button>
       </div>`;
   }
@@ -2077,18 +2150,18 @@
           ${comparadorHTML(mia.pessoa, r.imagem, 'Gerada pela IA', mia.visao, 'mia')}
         </div>
         <div class="mia-info">
-          <span class="selo">🤗 Gerado pela IA gratuita</span>
+          ${r.preparado ? '<span class="selo selo-preparado">🎤 Look preparado antes com IA</span>' : '<span class="selo">🤗 Gerado pela IA gratuita</span>'}
           <h3>Seu look ficou pronto!</h3>
           <p>${esc(mia.peca.nome)}</p>
           <div class="acoes">
             <button class="botao" data-mia="salvar">⬇️ Salvar imagem</button>
             <button class="botao leve" data-mia="look">➕ Montar look completo</button>
-            <button class="botao leve" data-mia="gerar">🔄 Gerar novamente</button>
-            ${CATEGORIA_TRYON[mia.peca.categoria] === 'bottoms' ? `<button class="botao leve" data-mia="trocar-ia">🔁 Testar com ${estado.provador.iaBaixo === 'ootd' ? 'o Leffa' : 'a OOTDiffusion'} (comparar IAs)</button>` : ''}
+            ${r.preparado ? '' : '<button class="botao leve" data-mia="gerar">🔄 Gerar novamente</button>'}
+            ${!r.preparado && CATEGORIA_TRYON[mia.peca.categoria] === 'bottoms' ? `<button class="botao leve" data-mia="trocar-ia">🔁 Testar com ${estado.provador.iaBaixo === 'ootd' ? 'o Leffa' : 'a OOTDiffusion'} (comparar IAs)</button>` : ''}
             <button class="botao leve" data-mia="nova-foto">🧍‍♀️ Usar outra foto</button>
             <button class="botao leve" data-mia="fechar">Fechar</button>
           </div>
-          <p class="mia-nota">Imagem criada pela IA gratuita do Hugging Face${iasUsadas(1) ? ` (${iasUsadas(1)})` : ''} a partir da sua foto. Pode haver pequenas diferenças no caimento, na textura e nos detalhes da peça.</p>
+          <p class="mia-nota">${r.preparado ? `Modo apresentação: imagem criada pela IA (${esc(r.preparado.ias)}) antes da apresentação (${dataCurta(r.preparado.criadoEm)}), com esta foto e esta peça. Agora o site só mostra o resultado guardado, sem gastar créditos.` : `Imagem criada pela IA gratuita do Hugging Face${iasUsadas(1) ? ` (${iasUsadas(1)})` : ''} a partir da sua foto.`} Pode haver pequenas diferenças no caimento, na textura e nos detalhes da peça.</p>
         </div>
       </div>`;
     ligarComparador(corpo, 'mia');
@@ -2103,6 +2176,13 @@
 
   async function gerarMia() {
     if (mia.gerando || !mia.pessoa) return;
+    if (emApresentacao()) {                       // modo apresentação: só looks guardados, sem IA
+      const l = acharPreparado(mia.pessoa, [roupaDaJanela()]);
+      if (!l) return erroMia(mensagemNaoPreparado(mia.pessoa));
+      mia.resultado = { imagem: l.imagem, preparado: l };
+      mia.etapa = 'resultado'; mia.visao = 'deslizar';
+      return renderModalIA();
+    }
     if (!mia.consentimento) return erroMia('Marque a autorização para enviarmos sua foto à IA.');
     const minha = ++mia.tentativa;
     mia.gerando = true; mia.etapa = 'gerando';
@@ -2122,6 +2202,7 @@
       mia.resultado = { imagem };
       mia.etapa = 'resultado'; mia.visao = 'deslizar';
       renderModalIA();
+      guardarSePreparando(mia.pessoa, [roupaDaJanela()], imagem, 'gratuita').then(renderFaixaApresentacao);
     } catch (e) {
       if (minha === mia.tentativa && !e.cancelado) erroMia(e.message || 'Não foi possível gerar o look.');
     } finally {
@@ -2201,6 +2282,282 @@
     catch { hashDisponivel = false; return rotaAtual || ROTA_PADRAO; }
   }
 
+
+  /* ==================================================================
+   *  MODO APRESENTAÇÃO
+   *  desligado → IA de verdade (para professores e visitantes)
+   *  preparar  → IA de verdade + guarda cada look gerado neste navegador
+   *  apresentar→ NÃO chama a IA: mostra só looks guardados (não gasta créditos)
+   *  Os looks ficam no IndexedDB deste navegador (nunca vão para servidor nenhum).
+   * ================================================================== */
+  const apresentacao = {
+    modo: ['preparar', 'apresentar'].includes(guardar.ler('modoApresentacao')) ? guardar.ler('modoApresentacao') : 'desligado',
+    looks: [],          // { chave, pessoaChave, original, imagem, pecas:[{chave,nome,espaco,tipo,id,imagem}], ias, motor, criadoEm }
+    pronto: false,
+    semBanco: false
+  };
+  const emApresentacao = () => apresentacao.modo === 'apresentar';
+  const preparando = () => apresentacao.modo === 'preparar';
+
+  // Impressão digital rápida de um texto (para reconhecer a mesma foto)
+  function digital(texto) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + '-' + texto.length.toString(36);
+  }
+  const chavePeca = (p) => p.tipo === 'catalogo' ? 'c:' + p.peca.id : 'u:' + digital(String(p.imagem));
+  const chaveLook = (pessoa, pecas) => digital(String(pessoa)) + '|' + pecas.map(chavePeca).sort().join('+');
+
+  // ----- Banco local (IndexedDB) -----
+  let bancoAberto = null;
+  function banco() {
+    if (bancoAberto) return bancoAberto;
+    bancoAberto = new Promise((ok, falha) => {
+      try {
+        const req = indexedDB.open('modaclick-apresentacao', 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('looks', { keyPath: 'chave' });
+        req.onsuccess = () => ok(req.result);
+        req.onerror = () => falha(req.error);
+      } catch (e) { falha(e); }
+    });
+    return bancoAberto;
+  }
+  async function operar(modo, fn) {
+    const db = await banco();
+    return new Promise((ok, falha) => {
+      const tx = db.transaction('looks', modo);
+      const req = fn(tx.objectStore('looks'));
+      tx.oncomplete = () => ok(req && req.result);
+      tx.onerror = () => falha(tx.error);
+      tx.onabort = () => falha(tx.error || new Error('Sem espaço para guardar.'));
+    });
+  }
+  async function carregarLooksPreparados() {
+    try { apresentacao.looks = (await operar('readonly', st => st.getAll())) || []; }
+    catch { apresentacao.semBanco = true; }
+    apresentacao.looks.sort((a, b) => b.criadoEm - a.criadoEm);
+    apresentacao.pronto = true;
+    atualizarSeloApresentacao();
+  }
+  async function guardarLookPreparado(item) {
+    apresentacao.looks = apresentacao.looks.filter(l => l.chave !== item.chave);
+    apresentacao.looks.unshift(item);
+    if (!apresentacao.semBanco) {
+      try { await operar('readwrite', st => st.put(item)); }
+      catch { avisar('Não deu para guardar no navegador (falta de espaço?). O look fica só até fechar a página.'); }
+    }
+  }
+  async function apagarLookPreparado(chave) {
+    apresentacao.looks = apresentacao.looks.filter(l => l.chave !== chave);
+    if (!apresentacao.semBanco) { try { await operar('readwrite', st => st.delete(chave)); } catch {} }
+  }
+  async function apagarTodosPreparados() {
+    apresentacao.looks = [];
+    if (!apresentacao.semBanco) { try { await operar('readwrite', st => st.clear()); } catch {} }
+  }
+
+  const acharPreparado = (pessoa, pecas) => apresentacao.looks.find(l => l.chave === chaveLook(pessoa, pecas));
+  // Uma foto de cada modelo usado na preparação
+  function modelosPreparados() {
+    const vistos = new Map();
+    for (const l of apresentacao.looks) if (!vistos.has(l.pessoaChave)) vistos.set(l.pessoaChave, l.original);
+    return [...vistos.entries()].map(([chave, original]) => ({ chave, original }));
+  }
+  const looksDaPessoa = (pessoa) => { const k = digital(String(pessoa)); return apresentacao.looks.filter(l => l.pessoaChave === k); };
+  const nomesDoLook = (l) => l.pecas.map(p => p.nome).join(' + ');
+  const dataCurta = (t) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  // Chamado depois de uma geração de verdade, no modo "preparar"
+  async function guardarSePreparando(pessoa, pecas, imagem, motor) {
+    if (!preparando()) return;
+    let final = imagem;
+    try { final = await comoDataUrl(imagem); } catch { /* fica o endereço */ }
+    await guardarLookPreparado({
+      chave: chaveLook(pessoa, pecas),
+      pessoaChave: digital(String(pessoa)),
+      original: pessoa,
+      imagem: final,
+      pecas: pecas.map(p => ({ chave: chavePeca(p), nome: p.nome, espaco: p.espaco, tipo: p.tipo, id: p.tipo === 'catalogo' ? p.peca.id : null, imagem: p.tipo === 'upload' ? p.imagem : null })),
+      ias: motor === 'servidor' ? 'FASHN' : (iasUsadas(pecas.length) || 'IA gratuita'),
+      motor,
+      criadoEm: Date.now()
+    });
+    avisar(`🎤 Look guardado para a apresentação (${apresentacao.looks.length} no total).`);
+  }
+
+  function mensagemNaoPreparado(pessoa) {
+    const daPessoa = looksDaPessoa(pessoa);
+    if (!apresentacao.looks.length) return '🎤 Modo apresentação: nenhum look foi preparado ainda neste navegador. Peça para quem está apresentando abrir "Modo apresentação" e preparar os looks (ou desligar o modo).';
+    if (!daPessoa.length) return '🎤 Modo apresentação: esta foto não foi usada na preparação. Escolha um dos modelos preparados (fotos em "Looks preparados") para ver os looks.';
+    return `🎤 Modo apresentação: este look não foi preparado, então não vamos gastar créditos. Com esta foto, estão prontos: ${daPessoa.map(nomesDoLook).join(' · ')}.`;
+  }
+
+  // Coloca um look preparado no provador e mostra o resultado
+  function abrirLookPreparado(chave) {
+    const l = apresentacao.looks.find(x => x.chave === chave);
+    if (!l) return;
+    const pv = estado.provador;
+    ['unica', 'cima', 'baixo'].forEach(e => { estado.look[e] = null; });
+    for (const p of l.pecas) definirPeca(p.espaco, p.tipo === 'catalogo' ? { tipo: 'catalogo', id: p.id } : { tipo: 'upload', imagem: p.imagem });
+    pv.pessoa = l.original;
+    const pecas = pecasDoLook();
+    pv.resultado = { tipo: 'ia', imagem: l.imagem, original: l.original, pecas, motor: l.motor, preparado: l };
+    pv.visao = 'deslizar';
+    if (rotaAtual !== 'provador') navegar('provador');
+    setTimeout(() => { renderProvador(); renderResultado(); mostrarEtapa('resultado'); }, 60);
+  }
+
+  function atualizarSeloApresentacao() {
+    const item = $('#seloApresentacaoItem'), selo = $('#seloApresentacao');
+    if (!item) return;
+    item.hidden = apresentacao.modo === 'desligado';
+    selo.textContent = preparando() ? '🎬 Preparando' : '🎤 Apresentação';
+    selo.classList.toggle('preparar', preparando());
+  }
+
+  function definirModoApresentacao(modo) {
+    apresentacao.modo = modo;
+    guardar.salvar('modoApresentacao', modo);
+    atualizarSeloApresentacao();
+    renderApresentacao();
+    avisar(modo === 'apresentar' ? '🎤 Modo apresentação ligado: o site não vai chamar a IA.'
+      : modo === 'preparar' ? '🎬 Preparando: cada look gerado com a IA fica guardado.'
+      : 'Modo apresentação desligado: a IA volta a funcionar ao vivo.');
+  }
+
+  // Faixa no topo do Provador
+  function renderFaixaApresentacao() {
+    const faixa = $('#faixaApresentacao');
+    if (!faixa) return;
+    if (apresentacao.modo === 'desligado') { faixa.hidden = true; return; }
+    faixa.hidden = false;
+    faixa.classList.toggle('preparar', preparando());
+    if (preparando()) {
+      faixa.innerHTML = `<h3>🎬 Preparando a apresentação</h3><p>Cada look gerado agora com a IA fica guardado neste navegador (${apresentacao.looks.length} até agora). Use só fotos de quem autorizou, como as próprias apresentadoras. <a href="#/apresentacao" data-rota="apresentacao">Ver looks guardados</a></p>`;
+      return;
+    }
+    const looks = apresentacao.looks;
+    faixa.innerHTML = `<h3>🎤 Looks preparados</h3>
+      <p>Modo apresentação: o site não chama a IA, então não gasta créditos. Estes looks foram gerados pela IA antes. Toque em um para ver.</p>
+      ${looks.length ? `<div class="faixa-looks">${looks.map(l => `<button class="look-pronto" data-look-pronto="${esc(l.chave)}"><img src="${esc(l.imagem)}" alt="Look: ${esc(nomesDoLook(l))}"><span>${esc(nomesDoLook(l))}</span></button>`).join('')}</div>`
+        : '<p><b>Nenhum look preparado ainda.</b> Abra o <a href="#/apresentacao" data-rota="apresentacao">Modo apresentação</a> e use "Preparar".</p>'}`;
+  }
+
+  // Página "Modo apresentação"
+  function renderApresentacao() {
+    const el = $('#painelApresentacao');
+    if (!el) return;
+    const modos = [
+      ['desligado', '⚪ Desligado', 'A IA funciona ao vivo e gasta créditos ou cota. Use com professores e visitantes.'],
+      ['preparar', '🎬 Preparar', 'A IA funciona ao vivo e cada look gerado fica guardado aqui, para a apresentação.'],
+      ['apresentar', '🎤 Apresentar (alunos)', 'O site NÃO chama a IA: mostra só os looks preparados. Não gasta nada.']
+    ];
+    const looks = apresentacao.looks;
+    el.innerHTML = `
+      <div class="ap-modos" role="radiogroup" aria-label="Modo do provador">
+        ${modos.map(([id, t, d]) => `<button class="ap-modo${apresentacao.modo === id ? ' ativo' : ''}" role="radio" aria-checked="${apresentacao.modo === id}" data-ap-modo="${id}"><strong>${t}</strong><small>${d}</small></button>`).join('')}
+      </div>
+      <div class="ap-caixa">
+        <h2>Como usar</h2>
+        <ol>
+          <li><b>Antes da apresentação</b>, escolha <b>🎬 Preparar</b> e gere os looks no Provador ou no "Experimentar com IA", com as fotos dos modelos (de quem autorizou). Cada look gerado aparece abaixo.</li>
+          <li>Se a apresentação for em outro computador, clique em <b>⬇️ Baixar arquivo dos looks</b> e, no outro computador, em <b>⬆️ Carregar arquivo</b>.</li>
+          <li><b>Na apresentação para os alunos</b>, escolha <b>🎤 Apresentar</b>. No Provador aparecem os modelos e os looks preparados. Escolher a mesma foto e as mesmas peças mostra o resultado na hora, sem gastar créditos.</li>
+          <li><b>Com professores e visitantes</b>, escolha <b>⚪ Desligado</b> para usar a IA ao vivo.</li>
+          <li><b>Depois</b>, use <b>Apagar todos</b> para tirar as fotos deste navegador.</li>
+        </ol>
+      </div>
+      <div class="ap-caixa">
+        <h2>Looks guardados neste navegador (${looks.length})</h2>
+        ${apresentacao.semBanco ? '<p class="aviso-modelo">Este navegador não permite guardar os looks (janela anônima?). Eles ficam só até fechar a página.</p>' : ''}
+        ${looks.length ? `<div class="ap-grade">${looks.map(l => `
+          <div class="ap-look">
+            <div class="fotos"><img src="${esc(l.original)}" alt="Foto original"><img src="${esc(l.imagem)}" alt="Resultado da IA"></div>
+            <div class="info"><b>${esc(nomesDoLook(l))}</b><small>IA: ${esc(l.ias)} · ${dataCurta(l.criadoEm)}</small></div>
+            <div class="botoes"><button class="botao pequeno" data-ap-ver="${esc(l.chave)}">👀 Mostrar</button><button class="botao leve pequeno perigo" data-ap-apagar="${esc(l.chave)}">🗑️ Apagar</button></div>
+          </div>`).join('')}</div>` : '<p>Nenhum look guardado ainda. Escolha <b>🎬 Preparar</b> e gere looks no Provador.</p>'}
+        <div class="ap-acoes">
+          <button class="botao leve pequeno" data-ap-acao="exportar"${looks.length ? '' : ' disabled'}>⬇️ Baixar arquivo dos looks</button>
+          <button class="botao leve pequeno" data-ap-acao="importar">⬆️ Carregar arquivo</button>
+          <button class="botao leve pequeno perigo" data-ap-acao="limpar"${looks.length ? '' : ' disabled'}>🗑️ Apagar todos</button>
+          <input type="file" id="apArquivo" accept="application/json,.json" hidden>
+        </div>
+        <p class="nota-ia" style="margin-top:12px">As fotos e os looks ficam só neste navegador: não vão para o servidor do ModaClick. O arquivo baixado contém as fotos dos modelos; guarde com cuidado e apague depois.</p>
+      </div>`;
+  }
+
+  function exportarLooks() {
+    const dados = JSON.stringify({ tipo: 'modaclick-apresentacao', versao: 1, looks: apresentacao.looks });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([dados], { type: 'application/json' }));
+    a.download = 'modaclick-looks-apresentacao.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  async function importarLooks(arquivo) {
+    try {
+      const dados = JSON.parse(await arquivo.text());
+      if (!dados || dados.tipo !== 'modaclick-apresentacao' || !Array.isArray(dados.looks)) throw new Error();
+      const imagemOk = (t) => typeof t === 'string' && /^(data:image\/(png|jpe?g|webp);base64,|https:\/\/)/i.test(t);
+      let n = 0;
+      for (const l of dados.looks) {
+        if (!l || typeof l.chave !== 'string' || !imagemOk(l.original) || !imagemOk(l.imagem) || !Array.isArray(l.pecas)) continue;
+        const pecas = l.pecas.filter(p => p && ['unica', 'cima', 'baixo'].includes(p.espaco)).map(p => ({
+          chave: String(p.chave || ''), nome: String(p.nome || 'Peça').slice(0, 80), espaco: p.espaco,
+          tipo: p.tipo === 'upload' ? 'upload' : 'catalogo', id: p.tipo === 'upload' ? null : String(p.id || ''), imagem: p.tipo === 'upload' && imagemOk(p.imagem) ? p.imagem : null
+        })).filter(p => p.tipo === 'upload' ? p.imagem : acharPeca(p.id));
+        if (!pecas.length) continue;
+        await guardarLookPreparado({ chave: l.chave, pessoaChave: String(l.pessoaChave || digital(l.original)), original: l.original, imagem: l.imagem, pecas, ias: String(l.ias || 'IA').slice(0, 60), motor: l.motor === 'servidor' ? 'servidor' : 'gratuita', criadoEm: Number(l.criadoEm) || Date.now() });
+        n++;
+      }
+      apresentacao.looks.sort((a, b) => b.criadoEm - a.criadoEm);
+      renderApresentacao();
+      avisar(n ? `✅ ${n} look(s) carregado(s).` : 'Nenhum look válido no arquivo.');
+    } catch { avisar('Este arquivo não é um arquivo de looks do ModaClick.'); }
+  }
+
+  document.addEventListener('click', async (e) => {
+    const modo = e.target.closest('[data-ap-modo]');
+    if (modo) return definirModoApresentacao(modo.dataset.apModo);
+    const ver = e.target.closest('[data-ap-ver], [data-look-pronto]');
+    if (ver) return abrirLookPreparado(ver.dataset.apVer || ver.dataset.lookPronto);
+    const apagar = e.target.closest('[data-ap-apagar]');
+    if (apagar) { await apagarLookPreparado(apagar.dataset.apApagar); renderApresentacao(); return; }
+    const modelo = e.target.closest('[data-modelo-pronto]');
+    if (modelo) {
+      const m = modelosPreparados().find(x => x.chave === modelo.dataset.modeloPronto);
+      if (!m) return;
+      if (modelo.closest('#modalIA')) { mia.pessoa = m.original; renderModalIA(); }
+      else { estado.provador.pessoa = m.original; renderProvador(); }
+      return;
+    }
+    const acao = e.target.closest('[data-ap-acao]');
+    if (!acao) return;
+    if (acao.dataset.apAcao === 'exportar') exportarLooks();
+    if (acao.dataset.apAcao === 'importar') $('#apArquivo').click();
+    if (acao.dataset.apAcao === 'limpar') {
+      const b = acao;
+      if (b.dataset.confirmar !== 'sim') { b.dataset.confirmar = 'sim'; b.textContent = '⚠️ Clique de novo para apagar tudo'; setTimeout(() => { if (b.isConnected) { b.dataset.confirmar = ''; b.textContent = '🗑️ Apagar todos'; } }, 4000); return; }
+      await apagarTodosPreparados(); renderApresentacao(); avisar('Todos os looks guardados foram apagados.');
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'apArquivo' && e.target.files[0]) { importarLooks(e.target.files[0]); e.target.value = ''; }
+  });
+
+  // Fotos dos modelos preparados (para escolher com um toque)
+  function modelosProntosHTML(atual) {
+    const modelos = modelosPreparados();
+    if (!emApresentacao() || !modelos.length) return '';
+    const k = atual ? digital(String(atual)) : '';
+    return `<div class="modelos-prontos" aria-label="Modelos preparados">${modelos.map(m => `<button class="modelo-pronto${m.chave === k ? ' ativo' : ''}" data-modelo-pronto="${esc(m.chave)}" title="Usar este modelo"><img src="${esc(m.original)}" alt="Modelo preparado"></button>`).join('')}</div>`;
+  }
+
   function navegar(rota) {
     if (hashDisponivel) {
       try {
@@ -2215,7 +2572,7 @@
   function abrirRota(rota) {
     rotaAtual = rota;
     const [aba, id] = rota.split('/');
-    const abas = ['inicio', 'roupas', 'ia', 'provador'];
+    const abas = ['inicio', 'roupas', 'ia', 'provador', 'apresentacao'];
     const nome = abas.includes(aba) ? aba : ROTA_PADRAO;
 
     document.querySelectorAll('.aba').forEach(sec => sec.classList.toggle('mostrando', sec.id === 'aba-' + nome));
@@ -2231,6 +2588,7 @@
       renderProvador();
       verificarConexao();
     }
+    if (nome === 'apresentacao') renderApresentacao();
     if (nome === 'ia') setTimeout(() => { try { $('#campoChat').focus({ preventScroll: true }); } catch {} }, 100);
 
     $('#menu').classList.remove('aberto');
@@ -2263,6 +2621,12 @@
   atualizarPontinho();
   abrirRota(lerRota());
   verificarConexao();
+  atualizarSeloApresentacao();
+  carregarLooksPreparados().then(() => {
+    renderFaixaApresentacao();
+    if (rotaAtual.startsWith('apresentacao')) renderApresentacao();
+    if (rotaAtual.startsWith('provador')) renderProvador();
+  });
   </script>
 </body>
 </html>
