@@ -30,6 +30,12 @@
 - Se a pessoa contar que tem uma peça própria ("tenho uma calça jeans preta"), a IA monta o look em volta dela.
 - Depois de cada resposta aparecem botões de próximos pedidos ("Mais arrumado", "Sem vestido"…).
 
+### Se a IA não responder
+- Ao abrir o chat, um aviso no topo diz se a IA está **conectada** (verde) ou **desconectada** (amarelo), e por quê: arquivo `api/chat.js` faltando, chave `GEMINI_API_KEY` faltando, chave errada etc.
+- Para conferir à mão, abra `https://SEU-SITE.vercel.app/api/chat` no navegador: aparece `"chave": true` quando a chave está configurada (a chave nunca aparece).
+- Se uma resposta falhar, o erro aparece na conversa com um **Detalhe técnico**, e o chat responde no **🧪 Modo de teste · sem IA**: sugestões montadas com regras simples a partir das palavras da pergunta (ocasião, cores, peças citadas, look do Provador). Serve para testar as perguntas prontas, os cartões e o "Provar este look". Ele não é a IA.
+- Os modelos novos do Gemini "pensam" antes de responder, e esse raciocínio gasta o mesmo limite do texto. Por isso o limite é 32.768 e o raciocínio fica no nível "baixo" (mais rápido).
+
 ### Como treinar
 A IA não é "retreinada" do zero: ela aprende pelo que lê antes de cada resposta. Tudo isso está em **`api/_conhecimento-moda.js`**, em português simples, dividido em partes:
 

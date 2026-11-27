@@ -154,6 +154,10 @@
     .mini .foto { aspect-ratio: 1; background: var(--rosa-claro); cursor: pointer; }
     .mini .foto img { width: 100%; height: 100%; object-fit: cover; }
     .mini .info { padding: 8px 10px 10px; }
+    .diagnostico-ia { margin: 10px 12px 0; padding: 10px 12px; border-radius: 12px; font-size: .84rem; line-height: 1.45; background: #fff8e6; border: 1px solid #f3dc9b; color: #5c4300; }
+    .diagnostico-ia.ok { background: #eefaf2; border-color: #b9e5c8; color: #1d5c34; }
+    .diagnostico-ia code { font-size: .78rem; background: rgba(0,0,0,.05); padding: 1px 4px; border-radius: 4px; word-break: break-all; }
+    .selo-teste { display: inline-block; font-size: .72rem; font-weight: 600; background: #efe8ff; color: #4b2f8f; border-radius: 999px; padding: 2px 8px; margin-bottom: 6px; }
     /* Looks sugeridos pela Moda Click IA */
     .looks-ia { display: grid; gap: 12px; margin-top: 12px; }
     .look-card { background: var(--branco); border: 1.5px solid var(--borda); border-radius: 16px; padding: 12px; box-shadow: var(--sombra); }
@@ -497,6 +501,7 @@
           <div><strong>Moda Click IA</strong><small id="iaStatus">Pronta para ajudar</small></div>
           <button class="botao leve pequeno" id="novaConversa">Nova conversa</button>
         </div>
+        <div class="diagnostico-ia" id="diagnosticoIA" hidden></div>
         <div class="mensagens" id="mensagens" aria-live="polite"></div>
         <div class="sugestoes" id="sugestoes"></div>
         <form class="enviar" id="formChat">
@@ -612,7 +617,7 @@
      ===================================================================== */
   const CONFIG = {
     API_CHAT: '/api/chat',
-    TEMPO_LIMITE_CHAT: 40000
+    TEMPO_LIMITE_CHAT: 60000
   };
 
   /* =====================================================================
@@ -1044,7 +1049,7 @@
       d.className = 'msg ia';
       const pecas = (msg.pecas || []).map(acharPeca).filter(Boolean);
       const looks = (msg.looks || []).filter(l => pecasDoLookIA(l).length);
-      d.innerHTML = formatarTexto(msg.texto)
+      d.innerHTML = (msg.local ? '<span class="selo-teste">🧪 Modo de teste · sem IA</span><br>' : '') + formatarTexto(msg.texto)
         + (looks.length ? `<div class="looks-ia">${looks.map(lookCardHTML).join('')}</div>` : '')
         + (pecas.length ? `<div class="recomendadas">${pecas.map(miniCardHTML).join('')}</div>` : '');
     }
@@ -1071,6 +1076,126 @@
     return CONFIG.API_CHAT;
   }
 
+
+  /* ==================================================================
+   *  MODO DE TESTE DA MODA CLICK IA (sem IA)
+   *  Quando a IA não responde, o chat monta sugestões com regras simples a partir
+   *  das palavras da pergunta. Serve para testar perguntas prontas, cartões de look
+   *  e o botão "Provar este look". Sempre aparece com o selo "Modo de teste · sem IA".
+   * ================================================================== */
+  const semAcento = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const OCASIOES_TESTE = [
+    { nome: 'festa', palavras: ['festa', 'balada', 'noite', 'formatura', '15 anos', 'aniversario', 'casamento', 'evento'], estilos: ['Festa', 'Elegante'], unica: true },
+    { nome: 'trabalho', palavras: ['trabalho', 'entrevista', 'estagio', 'escritorio', 'reuniao', 'apresentacao'], estilos: ['Trabalho', 'Clássico', 'Básico'] },
+    { nome: 'escola', palavras: ['escola', 'aula', 'faculdade', 'curso', 'colegio', 'senac'], estilos: ['Casual', 'Básico', 'Streetwear'] },
+    { nome: 'encontro', palavras: ['encontro', 'jantar', 'date', 'romantic'], estilos: ['Romântico', 'Elegante'], unica: true },
+    { nome: 'esporte', palavras: ['academia', 'treino', 'esporte', 'caminhada', 'corrida'], estilos: ['Esportivo', 'Básico'] },
+    { nome: 'show', palavras: ['show', 'festival', 'rock', 'role'], estilos: ['Streetwear', 'Casual'] },
+    { nome: 'igreja', palavras: ['igreja', 'culto', 'missa', 'cerimonia'], estilos: ['Clássico', 'Elegante'] },
+    { nome: 'calor', palavras: ['calor', 'verao', 'praia', 'sol', 'quente'], estilos: ['Casual', 'Romântico', 'Básico'], unica: true },
+    { nome: 'frio', palavras: ['frio', 'inverno', 'chuva', 'ar-condicionado', 'ar condicionado'], estilos: ['Casual', 'Streetwear'], jaqueta: true },
+    { nome: 'passeio', palavras: ['passeio', 'shopping', 'cinema', 'fim de semana', 'final de semana', 'casual', 'dia a dia'], estilos: ['Casual', 'Básico'] }
+  ];
+  const CORES_TESTE = { preto: 'Preto', preta: 'Preto', branco: 'Branco', branca: 'Branco', azul: 'Azul', vermelho: 'Vermelho', vermelha: 'Vermelho', verde: 'Verde', cinza: 'Cinza', marrom: 'Marrom', amarelo: 'Amarelo', amarela: 'Amarelo', dourado: 'Dourado', prata: 'Prata', rosa: 'Rosa', jeans: 'Azul' };
+  const CATEGORIA_TESTE = { camiseta: 'Camisetas', blusa: 'Blusas', camisa: 'Blusas', jaqueta: 'Jaquetas', moletom: 'Jaquetas', casaco: 'Jaquetas', calca: 'Calças', saia: 'Saias', vestido: 'Vestidos', macacao: 'Conjuntos', conjunto: 'Conjuntos', bolsa: 'Acessórios', relogio: 'Acessórios', oculos: 'Acessórios', joia: 'Acessórios' };
+  const ESPACO_TESTE = { Camisetas: 'cima', Blusas: 'cima', Jaquetas: 'cima', Calças: 'baixo', Saias: 'baixo', Vestidos: 'unica', Conjuntos: 'unica', Acessórios: 'acessorio' };
+
+  function montarRespostaTeste(pergunta) {
+    const t = semAcento(pergunta);
+    const ocasiao = OCASIOES_TESTE.find(o => o.palavras.some(w => t.includes(w)));
+    const cores = [...new Set(Object.keys(CORES_TESTE).filter(w => new RegExp('\\b' + w + '\\b').test(t)).map(w => CORES_TESTE[w]))];
+    const categorias = [...new Set(Object.keys(CATEGORIA_TESTE).filter(w => t.includes(w)).map(w => CATEGORIA_TESTE[w]))];
+    const querCompletar = /complet|montei|provador|meu look/.test(t);
+    const perguntaDeCor = /cores? (que )?combina|combina com (o |a )?(rosa|preto|branco|azul|vermelho|verde|amarelo|marrom|cinza)/.test(t) && !categorias.length;
+
+    // Peças fixas: as citadas pelo nome ("calça jeans preta") ou as do Provador
+    const fixas = {};
+    const citada = CATALOGO.map(p => {
+      const nome = semAcento(p.nome);
+      let n = t.includes(nome) ? 10 : 0;
+      if (categorias.includes(p.categoria)) n += 3;
+      n += p.cores.filter(c => cores.includes(c)).length * 2;
+      return { p, n };
+    }).filter(x => x.n >= 5 && ESPACO_TESTE[x.p.categoria] !== 'acessorio').sort((a, b) => b.n - a.n);
+    if (citada.length && /tenho|com (a|o|uma|um|essa|esse)|usando|combina/.test(t)) fixas[ESPACO_TESTE[citada[0].p.categoria]] = citada[0].p.id;
+    if (querCompletar) for (const e of ['unica', 'cima', 'baixo']) { const v = estado.look[e]; if (v && v.tipo === 'catalogo') fixas[e] = v.id; }
+
+    const estilos = ocasiao ? ocasiao.estilos : [];
+    const nota = (p, i) => (estilos.includes(p.estilo) ? 4 - estilos.indexOf(p.estilo) : 0)
+      + p.cores.filter(c => cores.includes(c)).length * 2 + (categorias.includes(p.categoria) ? 2 : 0) - (p.comModelo ? 0.5 : 0) - (p.avisoFoto ? 3 : 0) + ((i * 7) % 5) * 0.01;
+    const melhores = (espaco, pular = []) => CATALOGO.map((p, i) => ({ p, n: nota(p, i) }))
+      .filter(x => ESPACO_TESTE[x.p.categoria] === espaco && !pular.includes(x.p.id)).sort((a, b) => b.n - a.n).map(x => x.p.id);
+
+    if (perguntaDeCor) {
+      const cor = cores[0] || 'Rosa';
+      const combina = { Rosa: ['Branco', 'Cinza', 'Azul', 'Preto'], Preto: ['Branco', 'Vermelho', 'Cinza', 'Dourado'], Branco: ['Azul', 'Preto', 'Vermelho', 'Verde'], Azul: ['Branco', 'Marrom', 'Amarelo', 'Cinza'], Vermelho: ['Preto', 'Branco', 'Azul', 'Dourado'], Verde: ['Branco', 'Preto', 'Marrom', 'Amarelo'] }[cor] || ['Branco', 'Preto', 'Azul'];
+      const pecas = CATALOGO.filter(p => p.cores.some(c => combina.includes(c)) && ESPACO_TESTE[p.categoria] !== 'acessorio').slice(0, 4).map(p => p.id);
+      return { texto: `**${cor}** combina bem com ${combina.slice(0, -1).join(', ').toLowerCase()} e ${combina.slice(-1)[0].toLowerCase()}. Separei peças do catálogo nessas cores.`, looks: [], pecas, sugestoes: ['Monte um look com essas cores', 'Look para a escola', 'Look para festa'] };
+    }
+
+    const looks = [];
+    const usados = [];
+    for (let i = 0; i < 2; i++) {
+      const look = { nome: '', porque: '', cima: '', baixo: '', unica: '', terceira: '', acessorios: [] };
+      const usarUnica = fixas.unica || (!fixas.cima && !fixas.baixo && (categorias.includes('Vestidos') || categorias.includes('Conjuntos') || (ocasiao && ocasiao.unica && i === 0)));
+      if (usarUnica) look.unica = fixas.unica || melhores('unica', usados)[0] || '';
+      else {
+        look.cima = fixas.cima || melhores('cima', usados)[0] || '';
+        look.baixo = fixas.baixo || melhores('baixo', usados)[0] || '';
+      }
+      if ((ocasiao && ocasiao.jaqueta) || (i === 1 && !look.unica)) {
+        const jaq = melhores('cima', [...usados, look.cima]).find(id => acharPeca(id).categoria === 'Jaquetas');
+        if (jaq && jaq !== look.cima) look.terceira = jaq;
+      }
+      const ace = melhores('acessorio', usados)[0];
+      if (ace) look.acessorios = [ace];
+      [look.cima, look.baixo, look.unica, look.terceira, ...look.acessorios].filter(Boolean).forEach(id => { if (!Object.values(fixas).includes(id)) usados.push(id); });
+      const principal = acharPeca(look.unica || look.cima);
+      look.nome = (i === 0 ? 'Sugestão 1' : 'Sugestão 2') + (ocasiao ? ` · ${ocasiao.nome}` : '');
+      look.porque = principal ? `Escolhida por ${ocasiao ? `combinar com "${ocasiao.nome}" (estilo ${principal.estilo})` : `ser uma peça coringa (${principal.estilo})`}${cores.length ? ` e pelas cores citadas (${cores.join(', ').toLowerCase()})` : ''}.` : '';
+      if (look.unica || look.cima || look.baixo) looks.push(look);
+    }
+    const entendi = [ocasiao && `ocasião: ${ocasiao.nome}`, cores.length && `cores: ${cores.join(', ').toLowerCase()}`, categorias.length && `peças: ${categorias.join(', ').toLowerCase()}`, Object.keys(fixas).length && `mantive: ${Object.values(fixas).map(id => acharPeca(id).nome).join(' e ')}`].filter(Boolean);
+    return {
+      texto: entendi.length
+        ? `Entendi na sua pergunta → ${entendi.join(' · ')}. Montei duas sugestões com peças do catálogo.`
+        : 'Não reconheci uma ocasião, cor ou peça na pergunta, então montei sugestões coringa. Experimente citar a ocasião (festa, escola, trabalho…) ou uma peça.',
+      looks, pecas: [],
+      sugestoes: ocasiao ? ['Mais arrumado', 'Outra cor', 'Look para a escola'] : ['Look para festa', 'Look para a escola', 'Que cores combinam com rosa?']
+    };
+  }
+
+  function responderModoTeste() {
+    const ultima = [...estado.conversa].reverse().find(m => m.autor === 'usuario');
+    if (!ultima) return;
+    const r = montarRespostaTeste(ultima.texto);
+    const msg = { autor: 'ia', local: true, texto: r.texto, looks: r.looks, pecas: r.pecas };
+    estado.conversa.push(msg);
+    adicionarBolha(msg);
+    mostrarSugestoes(r.sugestoes);
+  }
+
+  // Ao abrir o chat: confere se a IA está conectada e mostra o motivo se não estiver
+  let diagnosticoFeito = false;
+  async function verificarChat() {
+    if (diagnosticoFeito) return;
+    diagnosticoFeito = true;
+    const caixa = $('#diagnosticoIA');
+    const mostrar = (html, ok) => { caixa.innerHTML = html; caixa.classList.toggle('ok', !!ok); caixa.hidden = false; };
+    const endereco = enderecoChat();
+    if (!endereco) return mostrar('⚠️ <b>IA desconectada:</b> esta página foi aberta sem servidor (arquivo no computador). O chat vai responder no <b>modo de teste</b>, sem IA. No site publicado na Vercel, a IA funciona.');
+    try {
+      const resp = await fetch(endereco, { method: 'GET' });
+      const d = await resp.json().catch(() => ({}));
+      if (resp.status === 404 || !d.pronto) return mostrar('⚠️ <b>IA desconectada:</b> o arquivo <code>api/chat.js</code> não está publicado neste site. Envie <code>api/chat.js</code> e <code>api/_conhecimento-moda.js</code> para a pasta <code>api</code> no GitHub. Enquanto isso, o chat responde no <b>modo de teste</b>.');
+      if (!d.chave) return mostrar('⚠️ <b>IA desconectada:</b> a chave <code>GEMINI_API_KEY</code> não está configurada neste projeto da Vercel. Vá em Settings → Environments, adicione a chave marcando <b>Production e Preview</b> e faça <b>Redeploy</b>. Enquanto isso, o chat responde no <b>modo de teste</b>.');
+      mostrar(`✅ <b>IA conectada</b> (Google Gemini, modelo <code>${esc(d.modelo || '')}</code>). Se uma resposta falhar, o motivo aparece na conversa.`, true);
+      setTimeout(() => { caixa.hidden = true; }, 6000);
+    } catch {
+      mostrar('⚠️ <b>Não consegui falar com o servidor do site.</b> Confira a internet. O chat vai responder no <b>modo de teste</b> se a IA não responder.');
+    }
+  }
+
   async function enviarMensagem(texto) {
     texto = String(texto || '').trim();
     if (!texto || estado.enviando) return;
@@ -1086,8 +1211,8 @@
 
   async function pedirResposta() {
     const endereco = enderecoChat();
-    if (!endereco) {
-      adicionarBolha({ autor: 'erro', texto: 'A Moda Click IA ainda não está conectada. Publique o site na Vercel com a chave do Gemini, ou coloque em CONFIG.API_CHAT o endereço completo do backend (ex.: https://seu-site.vercel.app/api/chat).' });
+    if (!endereco) {   // página aberta sem servidor: responde no modo de teste
+      responderModoTeste();
       return;
     }
 
@@ -1109,13 +1234,17 @@
         headers: { 'Content-Type': 'application/json' },
         signal: controle.signal,
         body: JSON.stringify({
-          mensagens: estado.conversa.filter(m => m.autor !== 'erro').map(m => ({ autor: m.autor, texto: m.texto + (m.autor === 'ia' ? resumoLooks(m) : '') })),
+          mensagens: estado.conversa.filter(m => m.autor !== 'erro' && !m.local).map(m => ({ autor: m.autor, texto: m.texto + (m.autor === 'ia' ? resumoLooks(m) : '') })),
           catalogo: CATALOGO.map(p => ({ id: p.id, nome: p.nome, categoria: p.categoria, cores: p.cores, estilo: p.estilo, descricao: p.descricao })),
           lookAtual: lookAtualParaIA()
         })
       });
       const dados = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(dados.erro || `Erro ${resp.status}`);
+      if (!resp.ok) {
+        const erro = new Error(resp.status === 404 && !dados.erro ? 'O arquivo api/chat.js não está publicado neste site (endereço /api/chat não encontrado).' : (dados.erro || `Erro ${resp.status}`));
+        erro.detalhe = dados.detalhe ? `${dados.codigo || resp.status} · ${dados.detalhe}` : (dados.codigo || `HTTP ${resp.status}`);
+        throw erro;
+      }
 
       const msgIA = { autor: 'ia', texto: dados.resposta, pecas: (dados.pecas || []).filter(acharPeca), looks: Array.isArray(dados.looks) ? dados.looks : [] };
       estado.conversa.push(msgIA);
@@ -1127,7 +1256,8 @@
       const texto = e.name === 'AbortError'
         ? 'A IA demorou demais para responder.'
         : (e.message && !/^Failed to fetch|NetworkError|Load failed/i.test(e.message) ? e.message : 'Não consegui me conectar à Moda Click IA.');
-      adicionarBolha({ autor: 'erro', texto: texto + ' Tente de novo em instantes.', podeRepetir: true });
+      adicionarBolha({ autor: 'erro', texto: texto + (e.detalhe ? ` (Detalhe técnico: ${e.detalhe})` : '') + ' Abaixo vai uma resposta do modo de teste.', podeRepetir: true });
+      responderModoTeste();
     } finally {
       clearTimeout(tempo);
       estado.enviando = false;
@@ -2589,6 +2719,7 @@
       verificarConexao();
     }
     if (nome === 'apresentacao') renderApresentacao();
+    if (nome === 'ia') verificarChat();
     if (nome === 'ia') setTimeout(() => { try { $('#campoChat').focus({ preventScroll: true }); } catch {} }, 100);
 
     $('#menu').classList.remove('aberto');
