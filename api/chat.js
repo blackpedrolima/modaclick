@@ -18,6 +18,10 @@
 const K = require('./_conhecimento-moda.js');
 
 const MODELO_PADRAO = 'gemini-3.8-flash';
+const MODELO_RESERVA = 'gemini-flash-latest';   // apelido do Google para o Flash mais novo
+// Nos modelos novos, o limite de texto inclui o "raciocínio" da IA.
+// Com um limite pequeno (antes era 2048), a IA gastava tudo pensando e a resposta chegava vazia.
+const LIMITE_TEXTO = 32768;
 const MAX_MENSAGENS = 20;        // histórico máximo enviado à IA
 const MAX_CARACTERES = 1500;     // tamanho máximo de cada mensagem
 const MAX_PECAS_CATALOGO = 200;  // proteção contra pedidos gigantes
@@ -150,14 +154,43 @@ function lerJSON(texto) {
   return { resposta: /^\s*\{/.test(texto) ? '' : texto };
 }
 
-async function chamarGemini(url, chave, corpo) {
+// Explica o erro do Google em palavras simples (sem nunca mostrar a chave)
+function motivoDoErro(status, dados) {
+  const msg = String((dados && dados.error && dados.error.message) || '').slice(0, 200);
+  if (status === 400 && /api key/i.test(msg)) return { codigo: 'chave-invalida', erro: 'A chave GEMINI_API_KEY está errada ou foi apagada. Crie outra em aistudio.google.com/apikey e troque na Vercel.', detalhe: msg };
+  if (status === 401 || status === 403) return { codigo: 'chave-invalida', erro: 'O Google recusou a chave GEMINI_API_KEY (sem permissão). Crie outra em aistudio.google.com/apikey e troque na Vercel.', detalhe: msg };
+  if (status === 429) return { codigo: 'cota', erro: 'Muitas perguntas ao mesmo tempo, ou a cota grátis do dia acabou. Espere um minutinho e tente de novo.', detalhe: msg };
+  if (status === 404) return { codigo: 'modelo', erro: 'O modelo de IA configurado não existe mais. Apague GEMINI_MODEL na Vercel (o site usa o padrão).', detalhe: msg };
+  return { codigo: 'google', erro: 'A IA do Google não conseguiu responder agora.', detalhe: `${status}: ${msg}` };
+}
+
+async function pedirAoGoogle(modelo, chave, corpo) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
+  const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(corpo) });
+  const dados = await resp.json().catch(() => ({}));
+  return { resp, dados };
+}
+
+// Tenta o modelo escolhido; se ele não existir, tenta o de reserva. Se o Google recusar o
+// ajuste de raciocínio, tenta de novo sem ele. Repete uma vez quando o Google está sobrecarregado.
+async function chamarGemini(modelos, chave, corpo) {
   let ultimo;
-  for (let tentativa = 0; tentativa < 2; tentativa++) {
-    const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave }, body: JSON.stringify(corpo) });
-    const dados = await resp.json().catch(() => ({}));
-    ultimo = { resp, dados };
-    if (resp.ok || ![500, 503].includes(resp.status)) break;   // só repete quando o Gemini está sobrecarregado
-    await new Promise(r => setTimeout(r, 1200));
+  for (const modelo of modelos) {
+    let pedido = corpo;
+    for (let tentativa = 0; tentativa < 3; tentativa++) {
+      ultimo = { ...(await pedirAoGoogle(modelo, chave, pedido)), modelo };
+      const { resp, dados } = ultimo;
+      if (resp.ok) return ultimo;
+      const msg = String((dados && dados.error && dados.error.message) || '');
+      if (resp.status === 400 && /thinking/i.test(msg) && pedido.generationConfig.thinkingConfig) {
+        const { thinkingConfig, ...resto } = pedido.generationConfig;   // modelo sem esse ajuste
+        pedido = { ...pedido, generationConfig: resto };
+        continue;
+      }
+      if ([500, 503].includes(resp.status) && tentativa === 0) { await new Promise(r => setTimeout(r, 1200)); continue; }
+      break;
+    }
+    if (ultimo.resp.status !== 404) break;   // só troca de modelo quando ele não existe
   }
   return ultimo;
 }
@@ -190,15 +223,19 @@ async function handler(req, res) {
   if (origem) {
     res.setHeader('Access-Control-Allow-Origin', origem);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   }
   if (req.method === 'OPTIONS') return res.status(origem === false ? 403 : 204).end();
   if (origem === false) return res.status(403).json({ erro: 'Origem não permitida.' });
-  if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST.' });
 
   const chave = process.env.GEMINI_API_KEY;
-  if (!chave) return res.status(500).json({ erro: 'A chave GEMINI_API_KEY não foi configurada na Vercel.' });
+  // Diagnóstico: GET /api/chat diz se a chave existe (nunca mostra a chave)
+  if (req.method === 'GET') {
+    return res.status(200).json({ pronto: true, chave: !!chave, modelo: process.env.GEMINI_MODEL || MODELO_PADRAO });
+  }
+  if (req.method !== 'POST') return res.status(405).json({ erro: 'Use POST.' });
+  if (!chave) return res.status(500).json({ codigo: 'sem-chave', erro: 'A chave GEMINI_API_KEY não foi configurada na Vercel (Settings → Environments, marque Production e Preview, depois Redeploy).' });
 
   // ----- Lê e valida o pedido -----
   let corpo = req.body;
@@ -218,25 +255,36 @@ async function handler(req, res) {
   const porId = new Map(catalogo.map(p => [p.id, p]));
   const instrucoes = montarInstrucoes(catalogo, lerLookAtual(corpo.lookAtual, porId));
 
-  const modelo = process.env.GEMINI_MODEL || MODELO_PADRAO;
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
+  const modelos = [...new Set([process.env.GEMINI_MODEL, MODELO_PADRAO, MODELO_RESERVA].filter(Boolean))];
 
   try {
-    const { resp, dados } = await chamarGemini(url, chave, {
+    const { resp, dados, modelo } = await chamarGemini(modelos, chave, {
       systemInstruction: { parts: [{ text: instrucoes }] },
       contents: mensagens,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 2048, responseMimeType: 'application/json', responseSchema: SCHEMA }
+      generationConfig: {
+        maxOutputTokens: LIMITE_TEXTO,
+        thinkingConfig: { thinkingLevel: 'low' },   // pensa menos: responde mais rápido
+        responseMimeType: 'application/json',
+        responseSchema: SCHEMA
+      }
     });
 
     if (!resp.ok) {
-      console.error('Erro do Gemini:', resp.status, JSON.stringify(dados).slice(0, 500));
-      const ocupado = resp.status === 429;
-      return res.status(ocupado ? 429 : 502).json({
-        erro: ocupado ? 'Muitas perguntas ao mesmo tempo. Espere um minutinho e tente de novo.' : 'A IA não conseguiu responder agora.'
-      });
+      console.error('Erro do Gemini:', modelo, resp.status, JSON.stringify(dados).slice(0, 500));
+      const m = motivoDoErro(resp.status, dados);
+      return res.status(resp.status === 429 ? 429 : 502).json({ ...m, modelo });
     }
 
-    const texto = dados?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    const candidato = dados?.candidates?.[0];
+    const texto = candidato?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
+    if (!texto.trim()) {
+      const motivo = candidato?.finishReason || dados?.promptFeedback?.blockReason || 'sem texto';
+      console.error('Resposta vazia do Gemini:', modelo, motivo);
+      return res.status(502).json({
+        codigo: 'vazia', modelo, detalhe: String(motivo),
+        erro: /SAFETY|BLOCK|PROHIBITED/i.test(motivo) ? 'A IA preferiu não responder essa pergunta. Tente perguntar de outro jeito.' : 'A IA respondeu em branco. Tente de novo.'
+      });
+    }
     const saida = lerJSON(texto);
     const looks = normalizarLooks(saida.looks, porId);
     const nosLooks = new Set(looks.flatMap(l => [l.cima, l.baixo, l.unica, l.terceira, ...l.acessorios]));
@@ -251,7 +299,7 @@ async function handler(req, res) {
     });
   } catch (e) {
     console.error('Falha ao chamar o Gemini:', e);
-    return res.status(502).json({ erro: 'Não foi possível falar com a IA agora.' });
+    return res.status(502).json({ codigo: 'rede', erro: 'O servidor não conseguiu falar com o Google agora.', detalhe: String(e && e.message || e).slice(0, 160) });
   }
 }
 
